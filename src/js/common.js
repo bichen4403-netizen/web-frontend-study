@@ -34,22 +34,36 @@ function loadData(name) {
 }
 
 function loadProgress() {
-  let text = localStorage.getItem('bst-progress');
-  if (text === null) return {};
-  return JSON.parse(text);
+  let all;
+  try {
+    all = JSON.parse(localStorage.getItem('bst-progress'));
+  } catch (e) {
+    return {};
+  }
+  if (all && typeof all === 'object' && !Array.isArray(all)) return all;
+  return {};
 }
 
 function saveProgress(page, obj) {
   let all = loadProgress();
-  if (!all[page]) all[page] = {};
+  if (!all[page] || typeof all[page] !== 'object') all[page] = {};
   for (let key in obj) {
     all[page][key] = obj[key];
   }
-  localStorage.setItem('bst-progress', JSON.stringify(all));
+  try {
+    localStorage.setItem('bst-progress', JSON.stringify(all));
+  } catch (e) {
+    return;
+  }
+  if (obj.done) renderNav();
 }
 
 function clearProgress() {
-  localStorage.removeItem('bst-progress');
+  try {
+    localStorage.removeItem('bst-progress');
+  } catch (e) {
+    return;
+  }
   location.reload();
 }
 

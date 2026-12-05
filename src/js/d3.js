@@ -24,7 +24,7 @@ loadData('d3').then(function (d) {
   document.getElementById('sel-b').innerHTML = options;
 
   let saved = loadProgress().d3;
-  if (saved && saved.size) {
+  if (saved && data.sizes.indexOf(saved.size) >= 0 && goodIndex(saved.a) && goodIndex(saved.b) && goodCustom(saved.customA, saved.size) && goodCustom(saved.customB, saved.size)) {
     document.getElementById('sel-n').value = saved.size;
     document.getElementById('sel-a').value = saved.a;
     document.getElementById('sel-b').value = saved.b;
@@ -39,6 +39,21 @@ loadData('d3').then(function (d) {
     changeSize();
   }
 });
+
+function goodIndex(i) {
+  return Number.isInteger(i) && i >= 0 && i < data.orders.length;
+}
+
+function goodCustom(list, size) {
+  if (!Array.isArray(list) || list.length !== size) return false;
+  let sorted = list.slice().sort(function (x, y) {
+    return x - y;
+  });
+  for (let i = 0; i < size; i++) {
+    if (sorted[i] !== (i + 1) * 10) return false;
+  }
+  return true;
+}
 
 function ascList() {
   let list = [];

@@ -15,7 +15,8 @@ loadData('d2').then(function (d) {
   }
   document.getElementById('tree-select').innerHTML = options;
   let saved = loadProgress().d2;
-  let i = saved && saved.tree ? saved.tree : 0;
+  let i = 0;
+  if (saved && Number.isInteger(saved.tree) && saved.tree >= 0 && saved.tree < data.trees.length) i = saved.tree;
   document.getElementById('tree-select').value = i;
   chooseTree(i);
 });

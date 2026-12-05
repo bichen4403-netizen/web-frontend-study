@@ -2,6 +2,7 @@ let data;
 let baseValues;
 let value;
 let added = [];
+let finished = false;
 
 loadData('d1').then(function (d) {
   data = d;
@@ -14,13 +15,23 @@ loadData('d1').then(function (d) {
   baseValues = data.presetTree;
   document.getElementById('value').value = data.defaultValue;
   let saved = loadProgress().d1;
-  if (saved && saved.tree) {
+  if (saved && goodList(saved.tree) && saved.tree.length > 0 && goodList(saved.added, saved.tree)) {
     baseValues = saved.tree;
     added = saved.added;
     randomValue();
   }
   startInsert();
 });
+
+function goodList(list, within) {
+  if (!Array.isArray(list)) return false;
+  for (let i = 0; i < list.length; i++) {
+    let v = list[i];
+    if (!Number.isInteger(v) || v < data.min || v > data.max || list.indexOf(v) !== i) return false;
+    if (within && within.indexOf(v) < 0) return false;
+  }
+  return true;
+}
 
 function readValue() {
   let v = Number(document.getElementById('value').value);
@@ -33,8 +44,7 @@ function readValue() {
 function startInsert() {
   let v = readValue();
   if (v === null) return;
-  let state = steps[cursor];
-  if (state && state.done) {
+  if (finished) {
     baseValues = baseValues.concat([value]);
     added = added.concat([value]);
   }
@@ -43,6 +53,7 @@ function startInsert() {
 
 function begin(v) {
   value = v;
+  finished = false;
   saveProgress('d1', { tree: baseValues, added: added });
   initPlayer(buildSteps(baseValues, v), 0);
 }
@@ -52,11 +63,12 @@ function randomInt() {
 }
 
 function randomValue() {
-  let v;
-  do {
-    v = randomInt();
-  } while (baseValues.indexOf(v) >= 0 || v === value);
-  document.getElementById('value').value = v;
+  let free = [];
+  for (let v = data.min; v <= data.max; v++) {
+    if (baseValues.indexOf(v) < 0 && v !== value) free.push(v);
+  }
+  if (free.length === 0) return;
+  document.getElementById('value').value = free[Math.floor(Math.random() * free.length)];
 }
 
 function setTree(values) {
@@ -157,5 +169,8 @@ function render(state) {
   let list = state.done ? added.concat([value]) : added;
   if (list.length > 0) document.getElementById('history').textContent = fmt(data.text.history, { list: list.join('、') });
   else document.getElementById('history').textContent = data.text.continueHint;
-  if (state.done) saveProgress('d1', { done: true });
+  if (state.done && !finished) {
+    finished = true;
+    saveProgress('d1', { done: true, tree: baseValues.concat([value]), added: added.concat([value]) });
+  }
 }
