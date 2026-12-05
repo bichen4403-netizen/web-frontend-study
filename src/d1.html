@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>难点 1 · 插入时的比较路径</title>
+<meta name="description" content="一步一步看新值从根出发跟谁比较、往哪走、最后挂在哪：二叉搜索树插入比较路径演示。">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="d1">
-<nav id="nav"></nav>
+<nav id="nav" class="nav"></nav>
 <main class="page">
   <header class="page-head">
     <span class="kind" id="kind"></span>
@@ -17,13 +19,13 @@
   <div class="layout">
     <div class="main">
       <section class="card stage">
-        <svg id="tree" class="tree"></svg>
+        <svg id="tree" class="tree" viewBox="0 0 504 316"></svg>
         <div class="player">
           <button id="btn-prev" onclick="prev()">← 上一步</button>
           <button id="btn-play" class="primary" onclick="if (timer) pause(); else play();">播放</button>
           <button id="btn-next" onclick="next()">下一步 →</button>
           <button onclick="reset()">重置</button>
-          <select onchange="setSpeed(Number(this.value))">
+          <select aria-label="播放速度" onchange="setSpeed(Number(this.value))">
             <option value="1200">慢 ×1</option>
             <option value="600" selected>中 ×2</option>
             <option value="300">快 ×4</option>
@@ -41,7 +43,7 @@
       <div class="card">
         <h2>插入一个值</h2>
         <div class="row">
-          <input id="value" type="number">
+          <input id="value" type="number" aria-label="要插入的值">
           <button onclick="randomValue()">随机一个值</button>
         </div>
         <button class="primary wide" onclick="startInsert()">开始插入</button>

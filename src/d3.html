@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>难点 3 · 插入顺序导致退化</title>
+<meta name="description" content="同一组数换个顺序插入，两棵二叉搜索树并排生长，对比树高和平均查找长度。">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="d3">
-<nav id="nav"></nav>
+<nav id="nav" class="nav"></nav>
 <main class="page">
   <header class="page-head">
     <span class="kind" id="kind"></span>
@@ -26,7 +28,7 @@
       <button id="btn-play" class="primary" onclick="if (timer) pause(); else play();">播放</button>
       <button id="btn-next" onclick="next()">下一步 →</button>
       <button onclick="reset()">重置</button>
-      <select onchange="setSpeed(Number(this.value))">
+      <select aria-label="播放速度" onchange="setSpeed(Number(this.value))">
         <option value="1200">慢 ×1</option>
         <option value="600" selected>中 ×2</option>
         <option value="300">快 ×4</option>
@@ -39,14 +41,14 @@
       <h2 id="name-a"></h2>
       <div class="chips" id="chips-a"></div>
       <p class="hint" id="drag-a"></p>
-      <svg id="tree-a" class="tree"></svg>
+      <svg id="tree-a" class="tree" viewBox="0 0 448 532"></svg>
       <p class="stat" id="stat-a"></p>
     </section>
     <section class="card column column-b">
       <h2 id="name-b"></h2>
       <div class="chips" id="chips-b"></div>
       <p class="hint" id="drag-b"></p>
-      <svg id="tree-b" class="tree"></svg>
+      <svg id="tree-b" class="tree" viewBox="0 0 448 532"></svg>
       <p class="stat" id="stat-b"></p>
     </section>
   </div>

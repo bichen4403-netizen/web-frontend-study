@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>难点 2 · 双孩子删除为何用后继替换</title>
+<meta name="description" content="删除有两个孩子的结点时该由谁顶替？自己选，系统判定，再分步看后继替换删除。">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="d2">
-<nav id="nav"></nav>
+<nav id="nav" class="nav"></nav>
 <main class="page">
   <header class="page-head">
     <span class="kind" id="kind"></span>
@@ -17,14 +19,14 @@
   <div class="layout">
     <div class="main">
       <section class="card stage">
-        <svg id="tree" class="tree"></svg>
+        <svg id="tree" class="tree" viewBox="0 0 448 244"></svg>
         <div class="seq" id="seq"></div>
         <div class="player">
           <button id="btn-prev" onclick="prev()">← 上一步</button>
           <button id="btn-play" class="primary" onclick="if (timer) pause(); else play();">播放</button>
           <button id="btn-next" onclick="next()">下一步 →</button>
           <button onclick="reset()">重置</button>
-          <select onchange="setSpeed(Number(this.value))">
+          <select aria-label="播放速度" onchange="setSpeed(Number(this.value))">
             <option value="1200">慢 ×1</option>
             <option value="600" selected>中 ×2</option>
             <option value="300">快 ×4</option>
@@ -39,7 +41,7 @@
         <h2>怎么操作</h2>
         <ol class="steps-guide" id="guide"></ol>
         <h2 class="sub">初始树</h2>
-        <select id="tree-select" onchange="chooseTree(Number(this.value))"></select>
+        <select id="tree-select" aria-label="初始树" onchange="chooseTree(Number(this.value))"></select>
       </div>
       <div class="card status">
         <h2>当前步骤</h2>

@@ -2,7 +2,7 @@
   --bg: #f4f6fb;
   --card: #ffffff;
   --ink: #1f2937;
-  --muted: #6b7280;
+  --muted: #5b6270;
   --line: #e3e8f0;
   --blue: #3461e0;
   --blue-soft: #e7edfd;
@@ -150,3 +150,14 @@ button.wide { width: 100%; }
 .chart-legend { font-size: 13px; fill: var(--ink); }
 .progress-line { margin-top: 24px; font-size: 13px; color: var(--muted); }
 .progress-line button { margin-left: 10px; padding: 3px 10px; font-size: 13px; }
+
+.page-head .kind { min-height: 25px; }
+.page-head h1 { min-height: 1.3em; }
+.page-head .question { min-height: 1.6em; }
+.chips { min-height: 28px; }
+.seq { min-height: 47px; }
+@media (max-width: 860px) {
+  .page-head .question { min-height: 3.2em; }
+  .options { flex-direction: column; gap: 10px; }
+  .big-note { min-height: 3.2em; }
+}
