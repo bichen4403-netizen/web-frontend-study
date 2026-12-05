@@ -117,7 +117,7 @@ function render(state) {
   let opt = {
     nodeClass: function (x) {
       if (x === state.cur) return state.same ? 'current same' : 'current';
-      if (state.done && x === value) return 'new';
+      if (state.done && x === value) return 'new pop';
       if (state.path.indexOf(x) >= 0) return 'visited';
       if (added.indexOf(x) >= 0) return 'added';
       return '';
@@ -136,7 +136,7 @@ function render(state) {
   if (!state.done && !state.same) {
     extra += '<text class="top-label" x="' + box.w / 2 + '" y="24">' + fmt(data.text.label, { v: value }) + '</text>';
   }
-  svg.innerHTML += extra;
+  svg.insertAdjacentHTML('beforeend', extra);
 
   document.getElementById('note').textContent = state.note;
 

@@ -15,6 +15,7 @@
 }
 
 * { box-sizing: border-box; }
+html { overflow-y: scroll; }
 body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; font-size: 15px; line-height: 1.6; color: var(--ink); background: var(--bg); }
 a { color: var(--blue); text-decoration: none; }
 
@@ -151,13 +152,30 @@ button.wide { width: 100%; }
 .progress-line { margin-top: 24px; font-size: 13px; color: var(--muted); }
 .progress-line button { margin-left: 10px; padding: 3px 10px; font-size: 13px; }
 
-.page-head .kind { min-height: 25px; }
+.page-head .kind { min-height: 25px; vertical-align: top; }
 .page-head h1 { min-height: 1.3em; }
 .page-head .question { min-height: 1.6em; }
 .chips { min-height: 28px; }
-.seq { min-height: 47px; }
+.seq { min-height: 49px; }
+.history { min-height: 3.2em; }
+.column h2 { min-height: 1.6em; }
+@media (min-width: 861px) {
+  .steps-guide { min-height: 12.8em; }
+}
 @media (max-width: 860px) {
   .page-head .question { min-height: 3.2em; }
   .options { flex-direction: column; gap: 10px; }
   .big-note { min-height: 3.2em; }
+}
+@media (max-width: 480px) {
+  .page-head h1 { font-size: 20px; }
+}
+@media (max-width: 435px) {
+  .seq { min-height: 85px; }
+}
+
+.node.pop circle, .node.pop text { transform-box: fill-box; transform-origin: center; animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .node.pop circle, .node.pop text { animation: none; }
 }

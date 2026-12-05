@@ -13,7 +13,7 @@ loadData('d3').then(function (d) {
   showHead(data);
   let html = '';
   for (let i = 0; i < data.sizes.length; i++) {
-    html += '<option value="' + data.sizes[i] + '">' + data.sizes[i] + ' 个</option>';
+    html += '<option value="' + data.sizes[i] + '">' + fmt(data.text.size, { n: data.sizes[i] }) + '</option>';
   }
   document.getElementById('sel-n').innerHTML = html;
   let options = '';
@@ -143,7 +143,7 @@ function drawSide(id, values, state) {
     order: ascList(),
     rows: rows,
     nodeClass: function (x) {
-      return x === last ? 'new' : '';
+      return x === last ? 'new pop' : '';
     }
   });
 

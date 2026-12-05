@@ -110,6 +110,15 @@ function afterMove(target, c) {
   return seq;
 }
 
+function slots(target, c) {
+  let list = inorder(root, []);
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] === c) list[i] = null;
+    else if (list[i] === target) list[i] = c;
+  }
+  return list;
+}
+
 function removeOne(node, v) {
   if (node === null) return null;
   if (v < node.v) node.left = removeOne(node.left, v);
@@ -131,7 +140,7 @@ function render(state) {
     nodeClass: function (x) {
       if (state.step === 3) return x === state.cand ? 'new' : '';
       if (state.step) {
-        if (x === state.target) return 'new';
+        if (x === state.target) return state.step === 1 ? 'new pop' : 'new';
         if (x === state.cand) return state.step === 1 ? 'old' : 'target';
         return '';
       }
@@ -146,6 +155,10 @@ function render(state) {
     opt.label = function (x) {
       return x === state.target ? state.cand : x;
     };
+  }
+  if (state.step === 3) {
+    opt.order = slots(state.target, state.cand);
+    opt.rows = treeHeight(root);
   }
   if (!state.step) opt.onClick = pick;
 
