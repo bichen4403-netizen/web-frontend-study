@@ -31,6 +31,8 @@
     "logEqual": "{v} = {x}，已存在",
     "logEmpty": "还没有开始比较。",
     "total": "共比较 {k} 次",
-    "invalid": "请输入 {min}～{max} 之间的整数。"
+    "invalid": "请输入 {min}～{max} 之间的整数。",
+    "continueHint": "插入完成后，换一个值再点「开始插入」，新值会接着插进这棵树。",
+    "history": "这棵树上已接着插入：{list}"
   }
 }

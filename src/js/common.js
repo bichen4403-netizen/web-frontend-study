@@ -6,10 +6,13 @@ function renderNav() {
     ['d2', 'd2.html', '难点 2'],
     ['d3', 'd3.html', '难点 3']
   ];
+  let progress = loadProgress();
   let html = '<a class="brand" href="index.html">二叉搜索树 · 三个难点</a>';
   for (let i = 0; i < links.length; i++) {
     let cls = links[i][0] === page ? 'link active' : 'link';
-    html += '<a class="' + cls + '" href="' + links[i][1] + '">' + links[i][2] + '</a>';
+    let name = links[i][2];
+    if (progress[links[i][0]] && progress[links[i][0]].done) name += ' ✓';
+    html += '<a class="' + cls + '" href="' + links[i][1] + '">' + name + '</a>';
   }
   let nav = document.getElementById('nav');
   nav.className = 'nav';
@@ -28,6 +31,26 @@ function loadData(name) {
       document.querySelector('main').prepend(p);
       throw err;
     });
+}
+
+function loadProgress() {
+  let text = localStorage.getItem('bst-progress');
+  if (text === null) return {};
+  return JSON.parse(text);
+}
+
+function saveProgress(page, obj) {
+  let all = loadProgress();
+  if (!all[page]) all[page] = {};
+  for (let key in obj) {
+    all[page][key] = obj[key];
+  }
+  localStorage.setItem('bst-progress', JSON.stringify(all));
+}
+
+function clearProgress() {
+  localStorage.removeItem('bst-progress');
+  location.reload();
 }
 
 function showHead(data) {
@@ -73,6 +96,19 @@ function findNode(root, v) {
     cur = v < cur.v ? cur.left : cur.right;
   }
   return cur;
+}
+
+function cloneTree(node) {
+  if (node === null) return null;
+  return { v: node.v, left: cloneTree(node.left), right: cloneTree(node.right) };
+}
+
+function inorder(node, list) {
+  if (node === null) return list;
+  inorder(node.left, list);
+  list.push(node.v);
+  inorder(node.right, list);
+  return list;
 }
 
 function treeHeight(node) {
@@ -127,7 +163,7 @@ function drawTree(svg, root, opt) {
       else if (opt.nodeClass) cls += ' ' + opt.nodeClass(node.v);
       let p = pos[node.v];
       nodes += '<g class="' + cls + '" data-v="' + node.v + '" transform="translate(' + p.x + ' ' + p.y + ')">';
-      nodes += '<circle r="21"></circle><text>' + node.v + '</text></g>';
+      nodes += '<circle r="21"></circle><text>' + (opt.label ? opt.label(node.v) : node.v) + '</text></g>';
     }
     addNode(node.left);
     addNode(node.right);

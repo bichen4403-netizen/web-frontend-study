@@ -82,6 +82,7 @@ button.wide { width: 100%; }
 .ghost text { fill: var(--green); opacity: .75; }
 .arrow { stroke: var(--orange); stroke-width: 3; }
 .arrowhead { fill: var(--orange); }
+.arrow, .arrowhead, .bad-line { pointer-events: none; }
 .top-label { font-size: 15px; font-weight: 600; fill: var(--orange); text-anchor: middle; }
 
 .steps-guide { margin: 0 0 12px; padding-left: 20px; font-size: 14px; color: var(--muted); }
@@ -118,3 +119,34 @@ button.wide { width: 100%; }
   .nav { padding: 0 12px; overflow-x: auto; }
   .page { padding: 16px; }
 }
+
+.history { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.node.added circle { fill: var(--green-soft); stroke: #8fc9a0; }
+.node.ok circle { fill: var(--green-soft); stroke: var(--green); stroke-width: 4; }
+.node.bad circle { fill: var(--red-soft); stroke: var(--red); stroke-width: 4; }
+.node.old circle { fill: #f3f4f6; stroke: #9aa7bb; stroke-dasharray: 5 3; }
+.node.old text { fill: #9aa7bb; }
+.bad-line { stroke: var(--red); stroke-width: 3; stroke-dasharray: 6 4; }
+
+.seq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding: 12px 6px 6px; border-top: 1px solid var(--line); }
+.seq .label { margin-right: 4px; font-size: 13px; color: var(--muted); }
+.seq span:not(.label) { min-width: 38px; padding: 3px 8px; font-weight: 600; text-align: center; background: var(--bg); border-radius: 6px; }
+.seq span.target { color: var(--red); background: var(--red-soft); }
+.seq span.candidate { color: var(--blue); background: var(--blue-soft); }
+.seq span.new { color: var(--green); background: var(--green-soft); }
+.seq span.bad { color: #fff; background: var(--red); }
+.seq span.old { color: #9aa7bb; text-decoration: line-through; }
+
+.column-a h2 { color: var(--blue); }
+.column-b h2 { color: #b45309; }
+.chip[draggable=true] { cursor: grab; border: 1px dashed #9aa7bb; }
+.chart-box { margin-top: 16px; }
+.chart { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+.bar-a { fill: var(--blue); }
+.bar-b { fill: var(--orange); }
+.chart-axis { stroke: #c5cedd; stroke-width: 2; }
+.chart-num { font-size: 14px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+.chart-label { font-size: 14px; fill: var(--muted); text-anchor: middle; }
+.chart-legend { font-size: 13px; fill: var(--ink); }
+.progress-line { margin-top: 24px; font-size: 13px; color: var(--muted); }
+.progress-line button { margin-left: 10px; padding: 3px 10px; font-size: 13px; }

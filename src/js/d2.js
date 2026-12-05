@@ -14,11 +14,15 @@ loadData('d2').then(function (d) {
     options += '<option value="' + i + '">' + data.trees[i].name + '</option>';
   }
   document.getElementById('tree-select').innerHTML = options;
-  chooseTree(0);
+  let saved = loadProgress().d2;
+  let i = saved && saved.tree ? saved.tree : 0;
+  document.getElementById('tree-select').value = i;
+  chooseTree(i);
 });
 
 function chooseTree(i) {
   root = buildTree(data.trees[i].values);
+  saveProgress('d2', { tree: i });
   initPlayer([{ target: null, cand: null, note: data.text.start }], 0);
 }
 
@@ -32,35 +36,169 @@ function pick(x) {
       document.getElementById('note').textContent = fmt(t.notTwo, { x: x });
       return;
     }
-    addStep({ target: x, cand: null, note: fmt(t.target, { x: x }) });
+    addSteps([{ target: x, cand: null, note: fmt(t.target, { x: x }) }]);
   } else {
     if (x === state.target) {
       document.getElementById('note').textContent = fmt(t.self, { x: x });
       return;
     }
-    addStep({ target: state.target, cand: x, note: fmt(t.candidate, { c: x, x: state.target }) });
+    addSteps(judge(state.target, x));
   }
 }
 
-function addStep(state) {
-  let list = steps.slice(0, cursor + 1);
-  list.push(state);
-  initPlayer(list, list.length - 1);
+function addSteps(frames) {
+  let start = cursor + 1;
+  let list = steps.slice(0, start).concat(frames);
+  initPlayer(list, start);
+}
+
+function minValue(node) {
+  while (node.left !== null) node = node.left;
+  return node.v;
+}
+
+function maxValue(node) {
+  while (node.right !== null) node = node.right;
+  return node.v;
+}
+
+function judge(target, c) {
+  let t = data.text;
+  let node = findNode(root, target);
+  let succ = minValue(node.right);
+  let pred = maxValue(node.left);
+
+  if (c !== succ && c !== pred) {
+    let seq = afterMove(target, c);
+    let i = seq.indexOf(c);
+    let note;
+    let other;
+    if (i > 0 && seq[i - 1] > c) {
+      other = seq[i - 1];
+      note = fmt(t.badBig, { c: c, o: other });
+    } else {
+      other = seq[i + 1];
+      note = fmt(t.badSmall, { c: c, o: other });
+    }
+    note += fmt(t.tip, { t: target });
+    return [{ target: target, cand: c, bad: other, note: note }];
+  }
+
+  let orig = findNode(root, c);
+  let child = orig.left !== null ? orig.left : orig.right;
+  let why = c === succ ? t.whySucc : t.whyPred;
+  let remove;
+  if (child === null) remove = fmt(t.removeLeaf, { c: c, why: why });
+  else remove = fmt(t.removeChild, { c: c, why: why, child: child.v });
+
+  let list = [];
+  list.push({ target: target, cand: c, ok: true, note: fmt(c === succ ? t.okSucc : t.okPred, { c: c, t: target }) });
+  list.push({ target: target, cand: c, step: 1, note: fmt(t.copy, { c: c, t: target }) });
+  list.push({ target: target, cand: c, step: 2, child: child ? child.v : null, note: remove });
+  list.push({ target: target, cand: c, step: 3, note: fmt(t.done, { c: c, t: target }) });
+  return list;
+}
+
+function afterMove(target, c) {
+  let list = inorder(root, []);
+  let seq = [];
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] === c) continue;
+    if (list[i] === target) seq.push(c);
+    else seq.push(list[i]);
+  }
+  return seq;
+}
+
+function removeOne(node, v) {
+  if (node === null) return null;
+  if (v < node.v) node.left = removeOne(node.left, v);
+  else if (v > node.v) node.right = removeOne(node.right, v);
+  else return node.left !== null ? node.left : node.right;
+  return node;
+}
+
+function afterDelete(target, c) {
+  let tree = removeOne(cloneTree(root), c);
+  findNode(tree, target).v = c;
+  return tree;
 }
 
 function render(state) {
-  drawTree(document.getElementById('tree'), root, {
+  let svg = document.getElementById('tree');
+  let tree = state.step === 3 ? afterDelete(state.target, state.cand) : root;
+  let opt = {
     nodeClass: function (x) {
-      if (x === state.target) return 'target clickable';
-      if (x === state.cand) return 'candidate clickable';
-      return 'clickable';
-    },
-    onClick: pick
-  });
+      if (state.step === 3) return x === state.cand ? 'new' : '';
+      if (state.step) {
+        if (x === state.target) return 'new';
+        if (x === state.cand) return state.step === 1 ? 'old' : 'target';
+        return '';
+      }
+      let cls = 'clickable';
+      if (x === state.target) cls += ' target';
+      else if (x === state.bad || (state.bad && x === state.cand)) cls += ' bad';
+      else if (x === state.cand) cls += state.ok ? ' ok' : ' candidate';
+      return cls;
+    }
+  };
+  if (state.step === 1 || state.step === 2) {
+    opt.label = function (x) {
+      return x === state.target ? state.cand : x;
+    };
+  }
+  if (!state.step) opt.onClick = pick;
+
+  let box = drawTree(svg, tree, opt);
+  let extra = '';
+  if (state.cand !== null && !state.step) {
+    extra += arrowSvg(box.pos[state.cand], box.pos[state.target]);
+  }
+  if (state.bad) {
+    let p = box.pos[state.cand];
+    let q = box.pos[state.bad];
+    svg.insertAdjacentHTML('afterbegin', '<line class="bad-line" x1="' + p.x + '" y1="' + p.y + '" x2="' + q.x + '" y2="' + q.y + '"></line>');
+  }
+  if (state.step === 2 && state.child !== null) {
+    extra += arrowSvg(box.pos[state.child], box.pos[state.cand]);
+  }
+  svg.insertAdjacentHTML('beforeend', extra);
+
   document.getElementById('note').textContent = state.note;
   let t = data.text;
   document.getElementById('choice').textContent = fmt(t.choice, {
     t: state.target === null ? t.none : state.target,
     c: state.cand === null ? t.none : state.cand
   });
+  renderSeq(state, tree);
+  if (state.step === 3) saveProgress('d2', { done: true });
+}
+
+function renderSeq(state, tree) {
+  let list = inorder(tree, []);
+  if (state.bad) list = afterMove(state.target, state.cand);
+  let html = '<span class="label">' + data.text.seq + '</span>';
+  for (let i = 0; i < list.length; i++) {
+    let x = list[i];
+    let text = x;
+    let cls = '';
+    if (state.step === 3) {
+      if (x === state.cand) cls = 'new';
+    } else if (state.step) {
+      if (x === state.target) {
+        text = state.cand;
+        cls = 'new';
+      } else if (x === state.cand) {
+        cls = state.step === 1 ? 'old' : 'target';
+      }
+    } else if (state.bad) {
+      if (x === state.cand || x === state.bad) cls = 'bad';
+    } else if (x === state.target) {
+      cls = 'target';
+    } else if (x === state.cand) {
+      cls = state.ok ? 'new' : 'candidate';
+    }
+    html += '<span class="' + cls + '">' + text + '</span>';
+  }
+  document.getElementById('seq').innerHTML = html;
 }
