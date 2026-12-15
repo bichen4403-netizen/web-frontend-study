@@ -1,22 +1,39 @@
+let pages = [
+  ['index', 'index.html', '首页'],
+  ['d1', 'd1.html', '难点 1'],
+  ['d2', 'd2.html', '难点 2'],
+  ['d3', 'd3.html', '难点 3']
+];
+
 function renderNav() {
   let page = document.body.dataset.page;
-  let links = [
-    ['index', 'index.html', '首页'],
-    ['d1', 'd1.html', '难点 1'],
-    ['d2', 'd2.html', '难点 2'],
-    ['d3', 'd3.html', '难点 3']
-  ];
   let progress = loadProgress();
   let html = '<a class="brand" href="index.html">二叉搜索树 · 三个难点</a>';
-  for (let i = 0; i < links.length; i++) {
-    let cls = links[i][0] === page ? 'link active' : 'link';
-    let name = links[i][2];
-    if (progress[links[i][0]] && progress[links[i][0]].done) name += ' ✓';
-    html += '<a class="' + cls + '" href="' + links[i][1] + '">' + name + '</a>';
+  for (let i = 0; i < pages.length; i++) {
+    let cls = pages[i][0] === page ? 'link active' : 'link';
+    let name = pages[i][2];
+    if (progress[pages[i][0]] && progress[pages[i][0]].done) name += ' ✓';
+    html += '<a class="' + cls + '" href="' + pages[i][1] + '">' + name + '</a>';
   }
   let nav = document.getElementById('nav');
   nav.className = 'nav';
   nav.innerHTML = html;
+}
+
+function renderPager() {
+  let box = document.getElementById('pager');
+  if (box === null) return;
+  let page = document.body.dataset.page;
+  let i = 1;
+  while (i < pages.length - 1 && pages[i][0] !== page) i++;
+  let progress = loadProgress();
+  let done = progress[page] && progress[page].done;
+  let cls = done ? 'next primary' : 'next';
+  let html = '<a class="prev" href="' + pages[i - 1][1] + '">← ' + (i === 1 ? '回到首页' : '上一个：' + pages[i - 1][2]) + '</a>';
+  html += '<span class="pager-note">' + (done ? '本难点已完成 ✓' : '演示走到最后一帧就算学完本难点') + '</span>';
+  if (i < pages.length - 1) html += '<a class="' + cls + '" href="' + pages[i + 1][1] + '">下一个：' + pages[i + 1][2] + ' →</a>';
+  else html += '<a class="' + cls + '" href="index.html">学完了，回首页看进度 →</a>';
+  box.innerHTML = html;
 }
 
 function loadData(name) {
@@ -55,7 +72,10 @@ function saveProgress(page, obj) {
   } catch (e) {
     return;
   }
-  if (obj.done) renderNav();
+  if (obj.done) {
+    renderNav();
+    renderPager();
+  }
 }
 
 function clearProgress() {
@@ -300,3 +320,4 @@ document.addEventListener('keydown', function (e) {
 });
 
 renderNav();
+renderPager();

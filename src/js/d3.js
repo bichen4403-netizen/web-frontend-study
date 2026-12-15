@@ -7,6 +7,8 @@ let customB;
 let rows;
 let dragSide;
 let dragIndex;
+let pickSide = null;
+let pickIndex = 0;
 
 loadData('d3').then(function (d) {
   data = d;
@@ -102,6 +104,7 @@ function changeSize() {
 }
 
 function changeOrder() {
+  pickSide = null;
   let a = Number(document.getElementById('sel-a').value);
   let b = Number(document.getElementById('sel-b').value);
   seqA = makeOrder(data.orders[a].id, 'a');
@@ -170,6 +173,7 @@ function drawSide(id, values, state) {
     let cls = 'chip';
     if (i < state.k) cls += ' done';
     if (values[i] === last) cls = 'chip current';
+    if (isCustom && pickSide === id && pickIndex === i) cls += ' picked';
     html += '<span class="' + cls + '">' + values[i] + '</span>';
   }
   document.getElementById('chips-' + id).innerHTML = html;
@@ -199,6 +203,19 @@ function addDrag(id) {
       let item = list.splice(dragIndex, 1)[0];
       list.splice(i, 0, item);
       changeOrder();
+    });
+    chips[i].addEventListener('click', function () {
+      if (pickSide === id && pickIndex !== i) {
+        let list = id === 'a' ? customA : customB;
+        let tmp = list[pickIndex];
+        list[pickIndex] = list[i];
+        list[i] = tmp;
+        changeOrder();
+        return;
+      }
+      pickSide = pickSide === id ? null : id;
+      pickIndex = i;
+      draw();
     });
   }
 }
