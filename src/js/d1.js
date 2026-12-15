@@ -11,11 +11,7 @@ let answerOk = false;
 loadData('d1').then(function (d) {
   data = d;
   showHead(data);
-  let html = '';
-  for (let i = 0; i < data.rules.length; i++) {
-    html += '<li>' + data.rules[i] + '</li>';
-  }
-  document.getElementById('code').innerHTML = html;
+  renderPanel(data);
   baseValues = data.presetTree;
   document.getElementById('value').value = data.defaultValue;
   let saved = loadProgress().d1;
@@ -191,10 +187,7 @@ function render(state) {
   document.getElementById('score').textContent = guessing ? fmt(data.text.score, { r: score[0], n: score[1] }) : '';
   if (state.ask && timer) pause();
 
-  let lines = document.querySelectorAll('#code li');
-  for (let i = 0; i < lines.length; i++) {
-    lines[i].className = i + 1 === state.line ? 'on' : '';
-  }
+  showLines(state.line);
 
   let html = '';
   for (let i = 0; i < state.log.length; i++) {

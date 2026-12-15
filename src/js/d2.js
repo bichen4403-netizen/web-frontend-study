@@ -4,6 +4,7 @@ let root;
 loadData('d2').then(function (d) {
   data = d;
   showHead(data);
+  renderPanel(data);
   let html = '';
   for (let i = 0; i < data.guide.length; i++) {
     html += '<li>' + data.guide[i] + '</li>';
@@ -56,6 +57,11 @@ function addSteps(frames) {
   let start = cursor + 1;
   let list = steps.slice(0, start).concat(frames);
   initPlayer(list, start);
+}
+
+function hasTwo(x) {
+  let node = findNode(root, x);
+  return node.left !== null && node.right !== null;
 }
 
 function minValue(node) {
@@ -151,6 +157,7 @@ function render(state) {
         return '';
       }
       let cls = 'clickable';
+      if (state.target === null && hasTwo(x)) cls += ' can';
       if (x === state.target) cls += ' target';
       else if (x === state.bad || (state.bad && x === state.cand)) cls += ' bad';
       else if (x === state.cand) cls += state.ok ? ' ok' : ' candidate';
@@ -184,6 +191,12 @@ function render(state) {
   svg.insertAdjacentHTML('beforeend', extra);
 
   let t = data.text;
+  let rule = 0;
+  if (state.target !== null) rule = state.cand === null ? 2 : 3;
+  if (state.step === 1) rule = 4;
+  if (state.step === 2) rule = 5;
+  if (state.step === 3) rule = 0;
+  showLines(rule);
   let level = 0;
   if (state.target !== null) level = 1;
   if (state.ok || state.step) level = 2;

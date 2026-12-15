@@ -1,9 +1,13 @@
 let pages = [
   ['index', 'index.html', '首页'],
-  ['d1', 'd1.html', '难点 1'],
-  ['d2', 'd2.html', '难点 2'],
-  ['d3', 'd3.html', '难点 3']
+  ['d1', 'd1.html', '插入'],
+  ['d2', 'd2.html', '删除'],
+  ['d3', 'd3.html', '插入顺序']
 ];
+
+function icon(name) {
+  return '<svg class="i" aria-hidden="true"><use href="img/icons.svg#' + name + '"></use></svg>';
+}
 
 function renderNav() {
   let page = document.body.dataset.page;
@@ -11,7 +15,7 @@ function renderNav() {
   let html = '<a class="brand" href="index.html"><svg class="logo" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 6 6 19M13 6l7 13"></path><circle cx="13" cy="6" r="3.5"></circle><circle cx="6" cy="19" r="3.5"></circle><circle cx="20" cy="19" r="3.5"></circle></svg><span>二叉搜索树</span></a>';
   for (let i = 0; i < pages.length; i++) {
     let active = pages[i][0] === page;
-    let name = pages[i][2];
+    let name = (i > 0 ? '<span class="n">' + i + '</span>' : '') + pages[i][2];
     if (progress[pages[i][0]] && progress[pages[i][0]].done) name += '<span class="tick">✓</span>';
     html += '<a class="' + (active ? 'link active' : 'link') + '"' + (active ? ' aria-current="page"' : '') + ' href="' + pages[i][1] + '">' + name + '</a>';
   }
@@ -29,10 +33,10 @@ function renderPager() {
   let progress = loadProgress();
   let done = progress[page] && progress[page].done;
   let cls = done ? 'next primary' : 'next';
-  let html = '<a class="prev" href="' + pages[i - 1][1] + '">← ' + pages[i - 1][2] + '</a>';
-  html += '<span class="' + (done ? 'pager-note done' : 'pager-note') + '">' + (done ? '本难点已完成 ✓' : '走到最后一帧即完成') + '</span>';
-  if (i < pages.length - 1) html += '<a class="' + cls + '" href="' + pages[i + 1][1] + '">下一个：' + pages[i + 1][2] + ' →</a>';
-  else html += '<a class="' + cls + '" href="index.html">回首页看进度 →</a>';
+  let html = '<a class="prev" href="' + pages[i - 1][1] + '">' + icon('arrow-left') + pages[i - 1][2] + '</a>';
+  html += '<span class="' + (done ? 'pager-note done' : 'pager-note') + '">' + (done ? '已学会 ✓' : '看完所有步骤就算学会') + '</span>';
+  if (i < pages.length - 1) html += '<a class="' + cls + '" href="' + pages[i + 1][1] + '">接着学：' + pages[i + 1][2] + icon('arrow-right') + '</a>';
+  else html += '<a class="' + cls + '" href="index.html">回首页看进度' + icon('arrow-right') + '</a>';
   box.innerHTML = html;
 }
 
@@ -91,6 +95,61 @@ function showHead(data) {
   document.getElementById('kind').textContent = data.interaction;
   document.getElementById('title').textContent = data.title;
   document.getElementById('question').textContent = data.question;
+}
+
+function renderPanel(data) {
+  document.getElementById('lead').textContent = data.lead;
+  let html = '';
+  for (let i = 0; i < data.idea.length; i++) {
+    html += '<li>' + data.idea[i] + '</li>';
+  }
+  document.getElementById('idea').innerHTML = html;
+  let code = document.getElementById('code');
+  code.textContent = '';
+  for (let i = 0; i < data.code.length; i++) {
+    let line = document.createElement('span');
+    line.className = data.code[i][1].trim().indexOf('//') === 0 ? 'ln cm' : 'ln';
+    line.dataset.r = data.code[i][0];
+    line.textContent = data.code[i][1];
+    code.appendChild(line);
+  }
+}
+
+function showLines(id) {
+  let items = document.querySelectorAll('#idea li');
+  for (let i = 0; i < items.length; i++) {
+    items[i].className = i + 1 === id ? 'on' : '';
+  }
+  let lines = document.querySelectorAll('#code .ln');
+  for (let i = 0; i < lines.length; i++) {
+    lines[i].classList.toggle('on', Number(lines[i].dataset.r) === id);
+  }
+  document.getElementById('now').textContent = id > 0 ? items[id - 1].textContent : '—';
+}
+
+function showTab(name) {
+  let work = document.getElementById('work');
+  work.dataset.tab = name;
+  document.getElementById('tab-idea').setAttribute('aria-selected', name === 'idea');
+  document.getElementById('tab-code').setAttribute('aria-selected', name === 'code');
+  if (work.classList.contains('fold')) toggleFold();
+}
+
+function toggleFold() {
+  let fold = document.getElementById('work').classList.toggle('fold');
+  let btn = document.getElementById('fold');
+  btn.setAttribute('aria-expanded', !fold);
+  btn.setAttribute('aria-label', fold ? '展开思路和代码' : '收起思路和代码');
+  btn.dataset.tip = fold ? '展开思路和代码' : '收起';
+  btn.innerHTML = icon(fold ? 'panel-left-open' : 'panel-left-close');
+  saveProgress(document.body.dataset.page, { fold: fold });
+}
+
+function initFold() {
+  let work = document.getElementById('work');
+  if (work === null) return;
+  let saved = loadProgress()[document.body.dataset.page];
+  if (saved && typeof saved.fold === 'boolean' && saved.fold !== work.classList.contains('fold')) toggleFold();
 }
 
 function fmt(str, obj) {
@@ -291,6 +350,12 @@ function setSpeed(ms) {
   }
 }
 
+function jump(i) {
+  pause();
+  cursor = i;
+  draw();
+}
+
 function reset() {
   pause();
   cursor = 0;
@@ -303,9 +368,14 @@ function updatePanel() {
   document.getElementById('btn-prev').disabled = cursor === 0;
   document.getElementById('btn-next').disabled = cursor === steps.length - 1;
   btn.disabled = steps.length < 2;
-  btn.textContent = timer ? '暂停' : '播放';
-  document.getElementById('progress').textContent = '第 ' + (cursor + 1) + ' / ' + steps.length + ' 帧';
-  document.getElementById('track').style.width = (steps.length > 1 ? cursor / (steps.length - 1) * 100 : 100) + '%';
+  btn.innerHTML = icon(timer ? 'pause' : 'play') + (timer ? '暂停' : '播放');
+  btn.classList.toggle('nudge', cursor === 0 && !timer && steps.length > 1);
+  document.getElementById('progress').textContent = '第 ' + (cursor + 1) + ' / ' + steps.length + ' 步';
+  let seek = document.getElementById('seek');
+  seek.max = steps.length - 1;
+  seek.value = cursor;
+  seek.disabled = steps.length < 2;
+  seek.style.setProperty('--p', (steps.length > 1 ? cursor / (steps.length - 1) * 100 : 100) + '%');
 }
 
 document.addEventListener('keydown', function (e) {
@@ -323,3 +393,4 @@ document.addEventListener('keydown', function (e) {
 
 renderNav();
 renderPager();
+initFold();

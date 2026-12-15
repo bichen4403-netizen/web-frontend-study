@@ -17,60 +17,71 @@
   <header class="page-head">
     <span class="num">1</span>
     <div class="head-text">
-      <h1><span id="title"></span><span class="kind" id="kind" title="交互方式"></span></h1>
-      <p class="question" id="question"></p>
+      <h1 id="question"></h1>
+      <p class="sub"><span id="title"></span><span class="kind" id="kind"></span></p>
     </div>
   </header>
   <nav id="pager" class="pager" aria-label="学习路径"></nav>
-  <div class="work">
-    <section class="glass stage">
-      <div class="stage-body">
-        <div class="code-box">
-          <h2>插入规则</h2>
-          <ol class="code" id="code"></ol>
+  <div class="work" id="work" data-tab="idea">
+    <aside class="glass panel" aria-label="思路和代码">
+      <div class="panel-bar">
+        <div class="tabs" role="tablist" aria-label="思路和代码">
+          <button role="tab" id="tab-idea" aria-selected="true" aria-controls="idea-wrap" onclick="showTab('idea')"><svg class="i" aria-hidden="true"><use href="img/icons.svg#lightbulb"></use></svg><span>思路</span></button>
+          <button role="tab" id="tab-code" aria-selected="false" aria-controls="code-wrap" onclick="showTab('code')"><svg class="i" aria-hidden="true"><use href="img/icons.svg#code-xml"></use></svg><span>代码</span></button>
         </div>
-        <svg id="tree" class="tree" viewBox="0 0 504 316"></svg>
+        <button class="icon-btn tip-down" id="fold" onclick="toggleFold()" aria-label="收起思路和代码" aria-expanded="true" data-tip="收起"><svg class="i" aria-hidden="true"><use href="img/icons.svg#panel-left-close"></use></svg></button>
       </div>
-      <div class="player">
-        <button id="btn-prev" onclick="prev()">← 上一步</button>
-        <button id="btn-play" class="primary" onclick="if (timer) pause(); else play();">播放</button>
-        <button id="btn-next" onclick="next()">下一步 →</button>
-        <button onclick="reset()">重置</button>
-        <select aria-label="播放速度" onchange="setSpeed(Number(this.value))">
-          <option value="1200">慢 ×1</option>
-          <option value="600" selected>中 ×2</option>
-          <option value="300">快 ×4</option>
-        </select>
-        <span class="track"><i id="track"></i></span>
+      <div class="panel-body">
+        <p class="lead-line" id="lead"></p>
+        <div class="idea-wrap" id="idea-wrap" role="tabpanel" aria-labelledby="tab-idea"><ol class="idea" id="idea"></ol></div>
+        <div class="code-wrap" id="code-wrap" role="tabpanel" aria-labelledby="tab-code">
+          <pre class="code" id="code"></pre>
+          <p class="now"><b>现在</b><span id="now"></span></p>
+        </div>
+      </div>
+    </aside>
+    <section class="glass stage">
+      <svg id="tree" class="tree" viewBox="0 0 504 316"></svg>
+      <div class="player" role="group" aria-label="播放控制">
+        <button class="icon-btn" id="btn-prev" onclick="prev()" aria-label="上一步" data-tip="上一步（←）"><svg class="i" aria-hidden="true"><use href="img/icons.svg#step-back"></use></svg></button>
+        <button id="btn-play" class="primary" onclick="if (timer) pause(); else play();"><svg class="i" aria-hidden="true"><use href="img/icons.svg#play"></use></svg>播放</button>
+        <button class="icon-btn" id="btn-next" onclick="next()" aria-label="下一步" data-tip="下一步（→）"><svg class="i" aria-hidden="true"><use href="img/icons.svg#step-forward"></use></svg></button>
+        <button class="icon-btn" onclick="reset()" aria-label="从头开始" data-tip="从头开始"><svg class="i" aria-hidden="true"><use href="img/icons.svg#rotate-ccw"></use></svg></button>
+        <input type="range" id="seek" class="seek" min="0" max="0" value="0" aria-label="拖动跳到任意一步" oninput="jump(Number(this.value))">
         <span id="progress" class="progress"></span>
-        <span class="keys"><kbd>空格</kbd>播放 <kbd>←</kbd><kbd>→</kbd>单步</span>
+        <select aria-label="播放速度" onchange="setSpeed(Number(this.value))">
+          <option value="1200">慢速</option>
+          <option value="600" selected>中速</option>
+          <option value="300">快速</option>
+        </select>
+        <button class="icon-btn help" type="button" aria-label="快捷键：空格播放或暂停，左右方向键单步" data-tip="空格 播放 / 暂停　← → 单步"><svg class="i" aria-hidden="true"><use href="img/icons.svg#keyboard"></use></svg></button>
       </div>
     </section>
     <aside class="side">
       <section class="glass box">
-        <h2>插入一个值</h2>
+        <h2><svg class="i" aria-hidden="true"><use href="img/icons.svg#circle-plus"></use></svg>插入一个数</h2>
         <div class="row">
-          <input id="value" type="number" aria-label="要插入的值">
-          <button onclick="randomValue()">随机</button>
-          <button class="primary" onclick="startInsert()">开始插入</button>
+          <input id="value" type="number" aria-label="要插入的数">
+          <button onclick="randomValue()"><svg class="i" aria-hidden="true"><use href="img/icons.svg#dices"></use></svg>随机</button>
+          <button class="primary" onclick="startInsert()">插入</button>
         </div>
         <div class="row small">
-          初始树
-          <button onclick="setTree(data.presetTree)">默认树</button>
-          <button onclick="randomTree()">随机生成</button>
+          换一棵树
+          <button onclick="setTree(data.presetTree)">默认</button>
+          <button onclick="randomTree()"><svg class="i" aria-hidden="true"><use href="img/icons.svg#shuffle"></use></svg>随机一棵</button>
         </div>
         <p class="history" id="history"></p>
       </section>
       <section class="glass box status" id="status">
-        <h2>当前步骤<label class="switch"><input type="checkbox" id="guess" onchange="setGuess(this.checked)">先猜再看</label></h2>
+        <h2>这一步<label class="switch"><input type="checkbox" id="guess" onchange="setGuess(this.checked)">先猜再看</label></h2>
         <p id="note"></p>
         <div class="ask" id="ask">
-          <button onclick="answer('left')">← 往左</button>
-          <button onclick="answer('right')">往右 →</button>
+          <button onclick="answer('left')"><svg class="i" aria-hidden="true"><use href="img/icons.svg#arrow-left"></use></svg>往左</button>
+          <button onclick="answer('right')">往右<svg class="i" aria-hidden="true"><use href="img/icons.svg#arrow-right"></use></svg></button>
         </div>
       </section>
       <section class="glass box log-box">
-        <h2>比较记录<span class="score" id="score"></span></h2>
+        <h2><svg class="i" aria-hidden="true"><use href="img/icons.svg#footprints"></use></svg>走过的路<span class="score" id="score"></span></h2>
         <ol id="log" class="log"></ol>
       </section>
     </aside>

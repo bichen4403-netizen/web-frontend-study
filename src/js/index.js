@@ -65,7 +65,7 @@ function renderHome() {
     if (progress[id]) started = true;
     if (progress[id] && progress[id].done) {
       count++;
-      state.textContent = '已完成 ✓';
+      state.textContent = '已学会 ✓';
       state.className = 'state done';
     } else {
       if (next === null) next = pages[i];
@@ -78,12 +78,12 @@ function renderHome() {
   let note = document.getElementById('path-note');
   let link = document.getElementById('path-next');
   if (next === null) {
-    note.textContent = '三个难点都学完了 ✓';
-    link.textContent = '再看一遍难点 1';
+    note.textContent = '三个都学会了 ✓';
+    link.innerHTML = '再复习一遍：' + pages[1][2] + icon('arrow-right');
     link.href = pages[1][1];
   } else if (started) {
-    note.textContent = '已完成 ' + count + ' / ' + (pages.length - 1);
-    link.textContent = '继续学习：' + next[2];
+    note.textContent = '已学会 ' + count + ' / ' + (pages.length - 1);
+    link.innerHTML = '继续学：' + next[2] + icon('arrow-right');
     link.href = next[1];
   }
 }

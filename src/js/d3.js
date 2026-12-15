@@ -13,6 +13,7 @@ let pickIndex = 0;
 loadData('d3').then(function (d) {
   data = d;
   showHead(data);
+  renderPanel(data);
   let html = '';
   for (let i = 0; i < data.sizes.length; i++) {
     html += '<option value="' + data.sizes[i] + '">' + fmt(data.text.size, { n: data.sizes[i] }) + '</option>';
@@ -154,6 +155,7 @@ function render(state) {
   let treeB = drawSide('b', seqB, state);
   drawChart(treeA, treeB);
   document.getElementById('note').textContent = state.note;
+  showLines(state.end ? 4 : state.k > 0 ? 1 : 0);
   if (state.end) saveProgress('d3', { done: true });
 }
 
