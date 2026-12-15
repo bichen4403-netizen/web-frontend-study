@@ -3,6 +3,10 @@ let baseValues;
 let value;
 let added = [];
 let finished = false;
+let guessing = false;
+let score = [0, 0];
+let answered = -1;
+let answerOk = false;
 
 loadData('d1').then(function (d) {
   data = d;
@@ -15,6 +19,10 @@ loadData('d1').then(function (d) {
   baseValues = data.presetTree;
   document.getElementById('value').value = data.defaultValue;
   let saved = loadProgress().d1;
+  if (saved && saved.guess === true) {
+    guessing = true;
+    document.getElementById('guess').checked = true;
+  }
   if (saved && goodList(saved.tree) && saved.tree.length > 0 && goodList(saved.added, saved.tree)) {
     baseValues = saved.tree;
     added = saved.added;
@@ -54,8 +62,28 @@ function startInsert() {
 function begin(v) {
   value = v;
   finished = false;
+  score = [0, 0];
+  answered = -1;
   saveProgress('d1', { tree: baseValues, added: added });
   initPlayer(buildSteps(baseValues, v), 0);
+}
+
+function setGuess(on) {
+  guessing = on;
+  saveProgress('d1', { guess: on });
+  begin(value);
+}
+
+function answer(dir) {
+  let state = steps[cursor];
+  if (!state.ask) return;
+  if (answered !== cursor + 1) {
+    score[1]++;
+    if (dir === state.ask) score[0]++;
+  }
+  answerOk = dir === state.ask;
+  answered = cursor + 1;
+  next();
 }
 
 function randomInt() {
@@ -106,6 +134,7 @@ function buildSteps(values, v) {
     }
     let left = v < cur.v;
     let child = left ? cur.left : cur.right;
+    if (guessing) list.push({ path: path.slice(), cur: cur.v, ask: left ? 'left' : 'right', line: 0, note: fmt(t.ask, { v: v, x: cur.v }), log: log.slice() });
     let note;
     if (child) note = fmt(left ? t.goLeft : t.goRight, { v: v, x: cur.v, next: child.v });
     else note = fmt(left ? t.goLeftEnd : t.goRightEnd, { v: v, x: cur.v });
@@ -150,7 +179,17 @@ function render(state) {
   }
   svg.insertAdjacentHTML('beforeend', extra);
 
-  document.getElementById('note').textContent = state.note;
+  let note = state.note;
+  let panel = guessing ? 'glass box status guessing' : 'glass box status';
+  if (cursor === answered) {
+    note = (answerOk ? data.text.right : data.text.wrong) + '\n' + note;
+    panel += answerOk ? ' good' : ' oops';
+  }
+  document.getElementById('status').className = panel;
+  document.getElementById('note').textContent = note;
+  document.getElementById('ask').className = state.ask ? 'ask on' : 'ask';
+  document.getElementById('score').textContent = guessing ? fmt(data.text.score, { r: score[0], n: score[1] }) : '';
+  if (state.ask && timer) pause();
 
   let lines = document.querySelectorAll('#code li');
   for (let i = 0; i < lines.length; i++) {

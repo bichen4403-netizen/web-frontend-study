@@ -13,50 +13,52 @@
 </head>
 <body data-page="d2">
 <nav id="nav" class="nav"></nav>
-<main class="page">
+<main class="study">
   <header class="page-head">
-    <span class="kind" id="kind"></span>
-    <h1 id="title"></h1>
-    <p class="question" id="question"></p>
-  </header>
-  <div class="layout">
-    <div class="main">
-      <section class="card stage">
-        <svg id="tree" class="tree" viewBox="0 0 448 244"></svg>
-        <div class="seq" id="seq"></div>
-        <div class="player">
-          <button id="btn-prev" onclick="prev()">← 上一步</button>
-          <button id="btn-play" class="primary" onclick="if (timer) pause(); else play();">播放</button>
-          <button id="btn-next" onclick="next()">下一步 →</button>
-          <button onclick="reset()">重置</button>
-          <select aria-label="播放速度" onchange="setSpeed(Number(this.value))">
-            <option value="1200">慢 ×1</option>
-            <option value="600" selected>中 ×2</option>
-            <option value="300">快 ×4</option>
-          </select>
-          <span id="progress" class="progress"></span>
-        </div>
-        <p class="hint">直接在树上点结点；键盘：空格 播放 / 暂停，← → 单步</p>
-      </section>
+    <span class="num">2</span>
+    <div class="head-text">
+      <h1><span id="title"></span><span class="kind" id="kind" title="交互方式"></span></h1>
+      <p class="question" id="question"></p>
     </div>
+  </header>
+  <nav id="pager" class="pager" aria-label="学习路径"></nav>
+  <div class="work">
+    <section class="glass stage">
+      <div class="stage-body">
+        <svg id="tree" class="tree" viewBox="0 0 448 244"></svg>
+      </div>
+      <div class="seq" id="seq"></div>
+      <div class="player">
+        <button id="btn-prev" onclick="prev()">← 上一步</button>
+        <button id="btn-play" class="primary" onclick="if (timer) pause(); else play();">播放</button>
+        <button id="btn-next" onclick="next()">下一步 →</button>
+        <button onclick="reset()">重置</button>
+        <select aria-label="播放速度" onchange="setSpeed(Number(this.value))">
+          <option value="1200">慢 ×1</option>
+          <option value="600" selected>中 ×2</option>
+          <option value="300">快 ×4</option>
+        </select>
+        <span class="track"><i id="track"></i></span>
+        <span id="progress" class="progress"></span>
+        <span class="keys"><kbd>空格</kbd>播放 <kbd>←</kbd><kbd>→</kbd>单步</span>
+      </div>
+    </section>
     <aside class="side">
-      <div class="card">
+      <section class="glass box">
         <h2>怎么操作</h2>
-        <ol class="steps-guide" id="guide"></ol>
-        <h2 class="sub">初始树</h2>
-        <select id="tree-select" aria-label="初始树" onchange="chooseTree(Number(this.value))"></select>
-      </div>
-      <div class="card status">
-        <h2>当前步骤</h2>
+        <ol class="guide" id="guide"></ol>
+        <div class="row small">
+          初始树
+          <select id="tree-select" aria-label="初始树" onchange="chooseTree(Number(this.value))"></select>
+        </div>
+      </section>
+      <section class="glass box status" id="status">
+        <h2>判定</h2>
+        <div class="picks" id="choice"></div>
         <p id="note"></p>
-      </div>
-      <div class="card">
-        <h2>你的选择</h2>
-        <p id="choice" class="choice"></p>
-      </div>
+      </section>
     </aside>
   </div>
-  <nav id="pager" class="pager" aria-label="学习路径"></nav>
 </main>
 </body>
 </html>

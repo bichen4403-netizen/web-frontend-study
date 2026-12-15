@@ -24,6 +24,7 @@ loadData('d3').then(function (d) {
   }
   document.getElementById('sel-a').innerHTML = options;
   document.getElementById('sel-b').innerHTML = options;
+  document.getElementById('challenge').textContent = data.text.challenge;
 
   let saved = loadProgress().d3;
   if (saved && data.sizes.indexOf(saved.size) >= 0 && goodIndex(saved.a) && goodIndex(saved.b) && goodCustom(saved.customA, saved.size) && goodCustom(saved.customB, saved.size)) {
@@ -61,6 +62,12 @@ function ascList() {
   let list = [];
   for (let i = 1; i <= n; i++) list.push(i * 10);
   return list;
+}
+
+function minHeight() {
+  let h = 0;
+  while (Math.pow(2, h) - 1 < n) h++;
+  return h;
 }
 
 function middleFirst(list) {
@@ -160,6 +167,7 @@ function drawSide(id, values, state) {
   drawTree(document.getElementById('tree-' + id), tree, {
     order: ascList(),
     rows: rows,
+    gapY: 46,
     nodeClass: function (x) {
       return x === last ? 'new pop' : '';
     }
@@ -180,7 +188,12 @@ function drawSide(id, values, state) {
   document.getElementById('drag-' + id).textContent = isCustom ? data.text.drag : '';
   if (isCustom) addDrag(id);
 
-  document.getElementById('stat-' + id).textContent = fmt(data.text.stat, { h: treeHeight(tree), asl: asl(tree) });
+  let h = treeHeight(tree);
+  let tag = '';
+  if (state.end && h === n) tag = '<span class="tag chain">' + data.text.chain + '</span>';
+  else if (state.end && h === minHeight()) tag = '<span class="tag best">' + data.text.best + '</span>';
+  document.getElementById('tag-' + id).innerHTML = tag;
+  document.getElementById('stat-' + id).innerHTML = '<span>' + fmt(data.text.statH, { h: h }) + '</span><span>' + fmt(data.text.statA, { asl: asl(tree) }) + '</span>';
   return tree;
 }
 
@@ -220,11 +233,11 @@ function addDrag(id) {
   }
 }
 
-function bar(x, value, max, cls) {
-  let h = max > 0 ? value / max * 150 : 0;
-  let y = 180 - h;
-  let html = '<rect class="' + cls + '" x="' + x + '" y="' + y + '" width="50" height="' + h + '"></rect>';
-  html += '<text class="chart-num" x="' + (x + 25) + '" y="' + (y - 8) + '">' + value + '</text>';
+function bar(y, value, max, cls) {
+  let w = max > 0 ? value / max * 150 : 0;
+  let html = '<rect class="bar-bg" x="40" y="' + y + '" width="150" height="16" rx="8"></rect>';
+  html += '<rect class="' + cls + '" x="40" y="' + y + '" width="' + w + '" height="16" rx="8"></rect>';
+  html += '<text class="chart-num" x="' + (48 + w) + '" y="' + (y + 13) + '">' + value + '</text>';
   return html;
 }
 
@@ -234,18 +247,14 @@ function drawChart(treeA, treeB) {
     { name: t.chartHeight, a: treeHeight(treeA), b: treeHeight(treeB), max: n },
     { name: t.chartAsl, a: asl(treeA), b: asl(treeB), max: (n + 1) / 2 }
   ];
-  let html = '<line class="chart-axis" x1="30" y1="180" x2="530" y2="180"></line>';
+  let html = '';
   for (let g = 0; g < groups.length; g++) {
-    let x = 90 + g * 240;
-    html += bar(x, groups[g].a, groups[g].max, 'bar-a');
-    html += bar(x + 70, groups[g].b, groups[g].max, 'bar-b');
-    html += '<text class="chart-label" x="' + (x + 60) + '" y="205">' + groups[g].name + '</text>';
+    let y = g * 82;
+    html += '<text class="chart-label" x="0" y="' + (y + 14) + '">' + groups[g].name + '</text>';
+    html += '<text class="chart-side" x="0" y="' + (y + 37) + '">' + t.left + '</text>';
+    html += bar(y + 24, groups[g].a, groups[g].max, 'bar-a');
+    html += '<text class="chart-side" x="0" y="' + (y + 61) + '">' + t.right + '</text>';
+    html += bar(y + 48, groups[g].b, groups[g].max, 'bar-b');
   }
-  let a = Number(document.getElementById('sel-a').value);
-  let b = Number(document.getElementById('sel-b').value);
-  html += '<rect class="bar-a" x="150" y="216" width="12" height="12"></rect>';
-  html += '<text class="chart-legend" x="168" y="226">' + t.left + '：' + data.orders[a].name + '</text>';
-  html += '<rect class="bar-b" x="330" y="216" width="12" height="12"></rect>';
-  html += '<text class="chart-legend" x="348" y="226">' + t.right + '：' + data.orders[b].name + '</text>';
   document.getElementById('chart').innerHTML = html;
 }

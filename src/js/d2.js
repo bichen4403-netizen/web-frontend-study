@@ -34,17 +34,22 @@ function pick(x) {
   if (state.target === null) {
     let node = findNode(root, x);
     if (node.left === null || node.right === null) {
-      document.getElementById('note').textContent = fmt(t.notTwo, { x: x });
+      warn(fmt(t.notTwo, { x: x }));
       return;
     }
     addSteps([{ target: x, cand: null, note: fmt(t.target, { x: x }) }]);
   } else {
     if (x === state.target) {
-      document.getElementById('note').textContent = fmt(t.self, { x: x });
+      warn(fmt(t.self, { x: x }));
       return;
     }
     addSteps(judge(state.target, x));
   }
+}
+
+function warn(text) {
+  document.getElementById('status').className = 'glass box status bad';
+  document.getElementById('note').textContent = text;
 }
 
 function addSteps(frames) {
@@ -178,19 +183,28 @@ function render(state) {
   }
   svg.insertAdjacentHTML('beforeend', extra);
 
-  document.getElementById('note').textContent = state.note;
   let t = data.text;
-  document.getElementById('choice').textContent = fmt(t.choice, {
-    t: state.target === null ? t.none : state.target,
-    c: state.cand === null ? t.none : state.cand
-  });
+  let level = 0;
+  if (state.target !== null) level = 1;
+  if (state.ok || state.step) level = 2;
+  if (state.step === 3) level = 3;
+  let items = document.querySelectorAll('#guide li');
+  for (let i = 0; i < items.length; i++) {
+    items[i].className = i < level ? 'done' : i === level ? 'on' : '';
+  }
+  let panel = 'glass box status';
+  if (state.bad) panel += ' bad';
+  else if (state.ok || state.step === 3) panel += ' ok';
+  document.getElementById('status').className = panel;
+  document.getElementById('note').textContent = state.note;
+  document.getElementById('choice').innerHTML = '<span class="del">' + t.del + '<b>' + (state.target === null ? t.none : state.target) + '</b></span><span class="sub">' + t.sub + '<b>' + (state.cand === null ? t.none : state.cand) + '</b></span>';
   renderSeq(state, tree);
   if (state.step === 3) saveProgress('d2', { done: true });
 }
 
 function renderSeq(state, tree) {
   let list = inorder(tree, []);
-  if (state.bad) list = afterMove(state.target, state.cand);
+  if (state.bad || state.ok) list = afterMove(state.target, state.cand);
   let html = '<span class="label">' + data.text.seq + '</span>';
   for (let i = 0; i < list.length; i++) {
     let x = list[i];
@@ -213,6 +227,13 @@ function renderSeq(state, tree) {
       cls = state.ok ? 'new' : 'candidate';
     }
     html += '<span class="' + cls + '">' + text + '</span>';
+  }
+  if (!state.step || state.step === 3) {
+    let sorted = true;
+    for (let i = 1; i < list.length; i++) {
+      if (list[i - 1] > list[i]) sorted = false;
+    }
+    html += sorted ? '<em class="ok">' + data.text.seqOk + '</em>' : '<em class="bad">' + data.text.seqBad + '</em>';
   }
   document.getElementById('seq').innerHTML = html;
 }

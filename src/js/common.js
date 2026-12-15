@@ -8,12 +8,12 @@ let pages = [
 function renderNav() {
   let page = document.body.dataset.page;
   let progress = loadProgress();
-  let html = '<a class="brand" href="index.html">二叉搜索树 · 三个难点</a>';
+  let html = '<a class="brand" href="index.html"><svg class="logo" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 6 6 19M13 6l7 13"></path><circle cx="13" cy="6" r="3.5"></circle><circle cx="6" cy="19" r="3.5"></circle><circle cx="20" cy="19" r="3.5"></circle></svg><span>二叉搜索树</span></a>';
   for (let i = 0; i < pages.length; i++) {
-    let cls = pages[i][0] === page ? 'link active' : 'link';
+    let active = pages[i][0] === page;
     let name = pages[i][2];
-    if (progress[pages[i][0]] && progress[pages[i][0]].done) name += ' ✓';
-    html += '<a class="' + cls + '" href="' + pages[i][1] + '">' + name + '</a>';
+    if (progress[pages[i][0]] && progress[pages[i][0]].done) name += '<span class="tick">✓</span>';
+    html += '<a class="' + (active ? 'link active' : 'link') + '"' + (active ? ' aria-current="page"' : '') + ' href="' + pages[i][1] + '">' + name + '</a>';
   }
   let nav = document.getElementById('nav');
   nav.className = 'nav';
@@ -29,10 +29,10 @@ function renderPager() {
   let progress = loadProgress();
   let done = progress[page] && progress[page].done;
   let cls = done ? 'next primary' : 'next';
-  let html = '<a class="prev" href="' + pages[i - 1][1] + '">← ' + (i === 1 ? '回到首页' : '上一个：' + pages[i - 1][2]) + '</a>';
-  html += '<span class="pager-note">' + (done ? '本难点已完成 ✓' : '演示走到最后一帧就算学完本难点') + '</span>';
+  let html = '<a class="prev" href="' + pages[i - 1][1] + '">← ' + pages[i - 1][2] + '</a>';
+  html += '<span class="' + (done ? 'pager-note done' : 'pager-note') + '">' + (done ? '本难点已完成 ✓' : '走到最后一帧即完成') + '</span>';
   if (i < pages.length - 1) html += '<a class="' + cls + '" href="' + pages[i + 1][1] + '">下一个：' + pages[i + 1][2] + ' →</a>';
-  else html += '<a class="' + cls + '" href="index.html">学完了，回首页看进度 →</a>';
+  else html += '<a class="' + cls + '" href="index.html">回首页看进度 →</a>';
   box.innerHTML = html;
 }
 
@@ -88,7 +88,7 @@ function clearProgress() {
 }
 
 function showHead(data) {
-  document.getElementById('kind').textContent = '交互方式：' + data.interaction;
+  document.getElementById('kind').textContent = data.interaction;
   document.getElementById('title').textContent = data.title;
   document.getElementById('question').textContent = data.question;
 }
@@ -152,7 +152,7 @@ function treeHeight(node) {
 
 function drawTree(svg, root, opt) {
   let gapX = 56;
-  let gapY = 72;
+  let gapY = opt.gapY || 72;
   let top = 60;
   let pos = {};
   let count = 0;
@@ -298,12 +298,14 @@ function reset() {
 }
 
 function updatePanel() {
-  if (steps.length === 0) return;
+  let btn = document.getElementById('btn-play');
+  if (steps.length === 0 || btn === null) return;
   document.getElementById('btn-prev').disabled = cursor === 0;
   document.getElementById('btn-next').disabled = cursor === steps.length - 1;
-  document.getElementById('btn-play').disabled = steps.length < 2;
-  document.getElementById('btn-play').textContent = timer ? '暂停' : '播放';
+  btn.disabled = steps.length < 2;
+  btn.textContent = timer ? '暂停' : '播放';
   document.getElementById('progress').textContent = '第 ' + (cursor + 1) + ' / ' + steps.length + ' 帧';
+  document.getElementById('track').style.width = (steps.length > 1 ? cursor / (steps.length - 1) * 100 : 100) + '%';
 }
 
 document.addEventListener('keydown', function (e) {

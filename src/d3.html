@@ -13,19 +13,19 @@
 </head>
 <body data-page="d3">
 <nav id="nav" class="nav"></nav>
-<main class="page">
+<main class="study d3">
   <header class="page-head">
-    <span class="kind" id="kind"></span>
-    <h1 id="title"></h1>
-    <p class="question" id="question"></p>
-  </header>
-  <div class="card panel-box">
-    <div class="options">
-      <label>结点个数 <select id="sel-n" onchange="changeSize()"></select></label>
-      <label>左边的插入顺序 <select id="sel-a" onchange="changeOrder()"></select></label>
-      <label>右边的插入顺序 <select id="sel-b" onchange="changeOrder()"></select></label>
+    <span class="num">3</span>
+    <div class="head-text">
+      <h1><span id="title"></span><span class="kind" id="kind" title="交互方式"></span></h1>
+      <p class="question" id="question"></p>
     </div>
-    <p id="note" class="big-note"></p>
+  </header>
+  <nav id="pager" class="pager" aria-label="学习路径"></nav>
+  <div class="glass toolbar">
+    <label>结点个数 <select id="sel-n" onchange="changeSize()"></select></label>
+    <label>左边 <select id="sel-a" onchange="changeOrder()"></select></label>
+    <label>右边 <select id="sel-b" onchange="changeOrder()"></select></label>
     <div class="player">
       <button id="btn-prev" onclick="prev()">← 上一步</button>
       <button id="btn-play" class="primary" onclick="if (timer) pause(); else play();">播放</button>
@@ -36,29 +36,32 @@
         <option value="600" selected>中 ×2</option>
         <option value="300">快 ×4</option>
       </select>
+      <span class="track"><i id="track"></i></span>
       <span id="progress" class="progress"></span>
     </div>
   </div>
-  <div class="columns">
-    <section class="card column column-a">
-      <h2 id="name-a"></h2>
+  <div class="work">
+    <section class="glass column column-a">
+      <div class="col-head"><h2 id="name-a"></h2><span id="tag-a"></span></div>
       <div class="chips" id="chips-a"></div>
-      <p class="hint" id="drag-a"></p>
-      <svg id="tree-a" class="tree" viewBox="0 0 448 532"></svg>
+      <p class="drag" id="drag-a"></p>
+      <svg id="tree-a" class="tree" viewBox="0 0 448 376"></svg>
       <p class="stat" id="stat-a"></p>
     </section>
-    <section class="card column column-b">
-      <h2 id="name-b"></h2>
+    <section class="glass column column-b">
+      <div class="col-head"><h2 id="name-b"></h2><span id="tag-b"></span></div>
       <div class="chips" id="chips-b"></div>
-      <p class="hint" id="drag-b"></p>
-      <svg id="tree-b" class="tree" viewBox="0 0 448 532"></svg>
+      <p class="drag" id="drag-b"></p>
+      <svg id="tree-b" class="tree" viewBox="0 0 448 376"></svg>
       <p class="stat" id="stat-b"></p>
     </section>
+    <aside class="glass compare">
+      <h2>对比</h2>
+      <p id="note" class="big-note"></p>
+      <svg id="chart" class="chart" viewBox="0 0 240 160"></svg>
+      <p class="challenge" id="challenge"></p>
+    </aside>
   </div>
-  <section class="card chart-box">
-    <svg id="chart" class="chart" viewBox="0 0 560 240"></svg>
-  </section>
-  <nav id="pager" class="pager" aria-label="学习路径"></nav>
 </main>
 </body>
 </html>
