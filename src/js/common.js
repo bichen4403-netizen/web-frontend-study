@@ -233,48 +233,74 @@ function drawTree(svg, root, opt) {
   let w = (count + 1) * gapX;
   let h = top + (rows - 1) * gapY + 40;
 
-  let edges = '';
-  let nodes = '';
-
-  function addEdge(a, b) {
-    if (b.v === opt.hidden) return;
-    let cls = 'edge';
-    if (b.v === opt.ghost) cls = 'ghost-edge';
-    else if (opt.edgeClass) cls += ' ' + opt.edgeClass(a.v, b.v);
-    let p = pos[a.v];
-    let q = pos[b.v];
-    edges += '<line class="' + cls + '" x1="' + p.x + '" y1="' + p.y + '" x2="' + q.x + '" y2="' + q.y + '"></line>';
-  }
-
-  function addNode(node) {
+  let edgeList = [];
+  let nodeList = [];
+  function collect(node) {
     if (node === null) return;
-    if (node.left) addEdge(node, node.left);
-    if (node.right) addEdge(node, node.right);
-    if (node.v !== opt.hidden) {
-      let cls = 'node';
-      if (node.v === opt.ghost) cls = 'ghost';
-      else if (opt.nodeClass) cls += ' ' + opt.nodeClass(node.v);
-      let p = pos[node.v];
-      nodes += '<g class="' + cls + '" data-v="' + node.v + '" transform="translate(' + p.x + ' ' + p.y + ')">';
-      nodes += '<circle r="21"></circle><text>' + (opt.label ? opt.label(node.v) : node.v) + '</text></g>';
-    }
-    addNode(node.left);
-    addNode(node.right);
+    if (node.left && node.left.v !== opt.hidden) edgeList.push({ a: node.v, b: node.left.v });
+    if (node.right && node.right.v !== opt.hidden) edgeList.push({ a: node.v, b: node.right.v });
+    if (node.v !== opt.hidden) nodeList.push(node.v);
+    collect(node.left);
+    collect(node.right);
   }
-  addNode(root);
+  collect(root);
 
-  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-  svg.innerHTML = edges + nodes;
-
-  if (opt.onClick) {
-    let list = svg.querySelectorAll('.node');
-    for (let i = 0; i < list.length; i++) {
-      list[i].addEventListener('click', function () {
-        opt.onClick(Number(this.dataset.v));
-      });
-    }
+  let ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.min(400, speed * 0.8);
+  let s = d3.select(svg).attr('viewBox', '0 0 ' + w + ' ' + h);
+  if (s.select('g.layer-edges').empty()) {
+    s.html('');
+    s.append('g').attr('class', 'layer-under');
+    s.append('g').attr('class', 'layer-edges');
+    s.append('g').attr('class', 'layer-nodes');
+    s.append('g').attr('class', 'layer-extra');
   }
-  return { w: w, h: h, pos: pos };
+  s.select('g.layer-under').html('');
+  s.select('g.layer-extra').html('');
+
+  s.select('g.layer-edges').selectAll('line')
+    .data(edgeList, function (d) { return d.b; })
+    .join(
+      function (enter) {
+        return enter.append('line')
+          .attr('x1', function (d) { return pos[d.a].x; }).attr('y1', function (d) { return pos[d.a].y; })
+          .attr('x2', function (d) { return pos[d.a].x; }).attr('y2', function (d) { return pos[d.a].y; });
+      },
+      function (update) { return update; },
+      function (exit) { exit.transition().duration(ms).style('opacity', 0).remove(); }
+    )
+    .attr('class', function (d) {
+      if (d.b === opt.ghost) return 'ghost-edge';
+      return 'edge ' + (opt.edgeClass ? opt.edgeClass(d.a, d.b) : '');
+    })
+    .style('opacity', null)
+    .transition().duration(ms)
+    .attr('x1', function (d) { return pos[d.a].x; }).attr('y1', function (d) { return pos[d.a].y; })
+    .attr('x2', function (d) { return pos[d.b].x; }).attr('y2', function (d) { return pos[d.b].y; });
+
+  let nodes = s.select('g.layer-nodes').selectAll('g')
+    .data(nodeList, function (v) { return v; })
+    .join(
+      function (enter) {
+        let g = enter.append('g').attr('transform', function (v) { return 'translate(' + pos[v].x + ' ' + pos[v].y + ')'; });
+        g.append('circle').attr('r', 21);
+        g.append('text');
+        return g;
+      },
+      function (update) { return update; },
+      function (exit) { exit.on('click', null).transition().duration(ms).style('opacity', 0).remove(); }
+    )
+    .attr('class', function (v) {
+      if (v === opt.ghost) return 'ghost';
+      return 'node ' + (opt.nodeClass ? opt.nodeClass(v) : '');
+    })
+    .attr('data-v', function (v) { return v; })
+    .style('opacity', null)
+    .on('click', opt.onClick ? function (event, v) { opt.onClick(v); } : null);
+  nodes.select('text').text(function (v) { return opt.label ? opt.label(v) : v; });
+  nodes.transition().duration(ms)
+    .attr('transform', function (v) { return 'translate(' + pos[v].x + ' ' + pos[v].y + ')'; });
+
+  return { w: w, h: h, pos: pos, under: s.select('g.layer-under').node(), extra: s.select('g.layer-extra').node() };
 }
 
 function arrowSvg(p, q) {

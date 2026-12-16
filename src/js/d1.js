@@ -173,7 +173,7 @@ function render(state) {
   if (!state.done && !state.same) {
     extra += '<text class="top-label" x="' + box.w / 2 + '" y="24">' + fmt(data.text.label, { v: value }) + '</text>';
   }
-  svg.insertAdjacentHTML('beforeend', extra);
+  box.extra.innerHTML = extra;
 
   let note = state.note;
   let panel = guessing ? 'glass box status guessing' : 'glass box status';

@@ -29,7 +29,8 @@ src/index.html          首页：场景 / 需求 / 解决、查找次数对比�
 src/d1.html ~ d3.html   三个难点页面
 src/css/style.css       全站样式
 src/img/icons.svg       Lucide 图标（ISC 许可，见 src/img/LICENSE-lucide.txt）
-src/js/common.js        公共部分：导航、学习路径、思路 / 代码侧栏、读取 JSON、SVG 画树、播放控件、学习进度
+src/js/common.js        公共部分：导航、学习路径、思路 / 代码侧栏、读取 JSON、用 D3 画树、播放控件、学习进度
+src/js/d3.min.js        D3.js v7.9.2
 src/js/index.js         首页的查找次数对比演示和学习进度
 src/js/d1.js ~ d3.js    三个难点各自的演示逻辑
 data/home.json          首页演示用的 15 个数
@@ -39,9 +40,10 @@ docs/                   开题说明和迭代报告
 
 ## 技术说明
 
-- 原生 HTML + CSS + JavaScript，没有使用第三方框架和库；
+- 原生 HTML + CSS + JavaScript，画树用 D3.js（`d3.min.js` 放在仓库里，不依赖外网）；
 - 页面与数据分离：讲解文字、思路和代码、预设树和插入序列都在 `data/*.json` 里，页面只负责读取和绘制；
 - 每个难点先把整个演示过程算成状态数组 `steps`，播放器移动下标后调用 `render(state)`，用 SVG 画出这一帧；
+- 画树用 D3 的 data join：结点按值配对，同一个结点在前后两帧是同一个 SVG 元素，换帧时平滑移动到新位置，被删掉的结点淡出；
 - 学习进度（各难点是否完成、上次的参数）保存在浏览器 `localStorage`，首页按进度给出「继续学习」；
 - 三个难点页之间有「上一个 / 下一个」，学完当前难点后「下一个」变成主按钮；
 - 界面用半透明的玻璃质感面板，电脑上每页一屏就能看全，手机上自动改为上下排列；

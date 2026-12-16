@@ -183,12 +183,12 @@ function render(state) {
   if (state.bad) {
     let p = box.pos[state.cand];
     let q = box.pos[state.bad];
-    svg.insertAdjacentHTML('afterbegin', '<line class="bad-line" x1="' + p.x + '" y1="' + p.y + '" x2="' + q.x + '" y2="' + q.y + '"></line>');
+    box.under.innerHTML = '<line class="bad-line" x1="' + p.x + '" y1="' + p.y + '" x2="' + q.x + '" y2="' + q.y + '"></line>';
   }
   if (state.step === 2 && state.child !== null) {
     extra += arrowSvg(box.pos[state.child], box.pos[state.cand]);
   }
-  svg.insertAdjacentHTML('beforeend', extra);
+  box.extra.innerHTML = extra;
 
   let t = data.text;
   let rule = 0;
